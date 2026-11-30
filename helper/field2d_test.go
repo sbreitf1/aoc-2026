@@ -16,8 +16,8 @@ func TestDirs8(t *testing.T) {
 	require.Len(t, dirs, 8)
 }
 
-func TestRuneField(t *testing.T) {
-	field := NewRuneFieldFromLines([]string{
+func TestRuneField2D(t *testing.T) {
+	field := NewRuneField2DFromLines([]string{
 		"#######",
 		"#     #",
 		"# # ###",
