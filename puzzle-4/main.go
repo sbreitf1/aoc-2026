@@ -43,9 +43,7 @@ func findInstructionSequenceForLength(barcode []rune, length int) (string, bool)
 		for j := i + length; j < len(barcode); j += length {
 			if seq[i] == '?' {
 				seq[i] = barcode[j]
-			} else if barcode[j] == '?' {
-				continue
-			} else {
+			} else if barcode[j] != '?' {
 				if seq[i] != barcode[j] {
 					return "", false
 				}
