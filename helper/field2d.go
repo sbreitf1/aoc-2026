@@ -31,6 +31,10 @@ func NewRuneField2D(width, height int, empty rune) Field2D[rune] {
 	return NewRuneField2DFromLines(lines)
 }
 
+func (f Field2D[T]) Clone() Field2D[T] {
+	return Clone(f)
+}
+
 func (f Field2D[T]) Print() {
 	for y := 0; y < f.Height(); y++ {
 		for x := 0; x < f.Width(); x++ {
@@ -81,6 +85,14 @@ func (f Field2D[T]) At(p Vec2D[int]) T {
 
 func (f Field2D[T]) AtXY(x, y int) T {
 	return f.Field[y][x]
+}
+
+func (f Field2D[T]) SetAll(val T) {
+	for y := 0; y < f.Height(); y++ {
+		for x := 0; x < f.Width(); x++ {
+			f.Field[y][x] = val
+		}
+	}
 }
 
 func (f Field2D[T]) Set(p Vec2D[int], val T) {
