@@ -14,7 +14,21 @@ func Dirs8() []Vec2D[int] {
 }
 
 type Field2D[T comparable] struct {
-	Field [][]T
+	Field       [][]T
+	ItemPrinter func(item T) string
+}
+
+func NewField2D[T comparable](width, height int, empty T) Field2D[T] {
+	rows := make([][]T, height)
+	for y := 0; y < height; y++ {
+		rows[y] = make([]T, width)
+		for x := 0; x < width; x++ {
+			rows[y][x] = empty
+		}
+	}
+	return Field2D[T]{
+		Field: rows,
+	}
 }
 
 func NewRuneField2DFromLines(lines []string) Field2D[rune] {
@@ -35,12 +49,61 @@ func (f Field2D[T]) Clone() Field2D[T] {
 	return Clone(f)
 }
 
+func (f Field2D[T]) RotCW() Field2D[T] {
+	return f.Transpose().FlipH()
+}
+
+func (f Field2D[T]) RotCCW() Field2D[T] {
+	return f.FlipH().Transpose()
+}
+
+func (f Field2D[T]) FlipH() Field2D[T] {
+	var empty T
+	newField := NewField2D(f.Width(), f.Height(), empty)
+	newField.ItemPrinter = f.ItemPrinter
+	for y := 0; y < f.Height(); y++ {
+		for x := 0; x < f.Width(); x++ {
+			newField.Field[y][x] = f.Field[y][f.Width()-x-1]
+		}
+	}
+	return newField
+}
+
+func (f Field2D[T]) FlipV() Field2D[T] {
+	var empty T
+	newField := NewField2D(f.Width(), f.Height(), empty)
+	newField.ItemPrinter = f.ItemPrinter
+	for y := 0; y < f.Height(); y++ {
+		for x := 0; x < f.Width(); x++ {
+			newField.Field[y][x] = f.Field[f.Height()-y-1][x]
+		}
+	}
+	return newField
+}
+
+func (f Field2D[T]) Transpose() Field2D[T] {
+	var empty T
+	newField := NewField2D(f.Height(), f.Width(), empty)
+	newField.ItemPrinter = f.ItemPrinter
+	for y := 0; y < f.Height(); y++ {
+		for x := 0; x < f.Width(); x++ {
+			// transposed coordinates in newField
+			newField.Field[x][y] = f.Field[y][x]
+		}
+	}
+	return newField
+}
+
 func (f Field2D[T]) Print() {
 	for y := 0; y < f.Height(); y++ {
 		for x := 0; x < f.Width(); x++ {
-			switch val := any(f.Field[y][x]).(type) {
-			case rune:
-				fmt.Print(string(val))
+			if f.ItemPrinter != nil {
+				fmt.Print(f.ItemPrinter(f.Field[y][x]))
+			} else {
+				switch val := any(f.Field[y][x]).(type) {
+				case rune:
+					fmt.Print(string(val))
+				}
 			}
 		}
 		fmt.Println()
@@ -56,6 +119,18 @@ func (f Field2D[T]) Width() int {
 
 func (f Field2D[T]) Height() int {
 	return len(f.Field)
+}
+
+func (f Field2D[T]) Count(val T) int {
+	var count int
+	for y := 0; y < f.Height(); y++ {
+		for x := 0; x < f.Width(); x++ {
+			if f.Field[y][x] == val {
+				count++
+			}
+		}
+	}
+	return count
 }
 
 func (f Field2D[T]) MustFindOnce(val T) Vec2D[int] {

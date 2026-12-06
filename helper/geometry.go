@@ -16,6 +16,10 @@ func (p Vec2D[T]) Add(p2 Vec2D[T]) Vec2D[T] {
 	return Vec2D[T]{X: p.X + p2.X, Y: p.Y + p2.Y}
 }
 
+func (p Vec2D[T]) AddXY(x, y T) Vec2D[T] {
+	return Vec2D[T]{X: p.X + x, Y: p.Y + y}
+}
+
 func (p Vec2D[T]) Sub(p2 Vec2D[T]) Vec2D[T] {
 	return Vec2D[T]{X: p.X - p2.X, Y: p.Y - p2.Y}
 }
@@ -50,6 +54,10 @@ func (p Vec2D[T]) Len() float64 {
 
 func (p Vec2D[T]) Dist(p2 Vec2D[T]) float64 {
 	return p.Sub(p2).Len()
+}
+
+func (p Vec2D[T]) ManhattanDist(p2 Vec2D[T]) T {
+	return Abs(p.X-p2.X) + Abs(p.Y-p2.Y)
 }
 
 func (p Vec2D[T]) Normalized() Vec2D[T] {
