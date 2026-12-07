@@ -1,6 +1,7 @@
 package helper
 
 import (
+	"fmt"
 	"math"
 )
 
@@ -10,6 +11,10 @@ type Vec2D[T Number] struct {
 
 func NewVec2D[T Number](x, y T) Vec2D[T] {
 	return Vec2D[T]{X: x, Y: y}
+}
+
+func (p Vec2D[T]) String() string {
+	return fmt.Sprintf("%v,%v", p.X, p.Y)
 }
 
 func (p Vec2D[T]) Add(p2 Vec2D[T]) Vec2D[T] {
