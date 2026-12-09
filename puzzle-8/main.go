@@ -5,26 +5,27 @@ package main
 import (
 	"aoc/helper"
 	"fmt"
-	"slices"
 	"strings"
 )
 
 func main() {
-	lines := helper.ReadNonEmptyLines("input.txt")
+	lines := helper.ReadNonEmptyLines("example-1.txt")
 
 	params := parseParams(lines)
 
+	// example-1: dceacbed (n=11)
+	// input:     shjgrcqwhjqcshqc
 	solution1 := genPassword(params)
 	fmt.Println("-> part 1:", solution1)
 
-	solution2 := 0
+	solution2 := genPassword(cryptoParams{Seed: params.Seed, PasswordStart: params.PasswordStart + 100000000000000, PasswordLength: params.PasswordLength})
 	fmt.Println("-> part 2:", solution2)
 }
 
 type cryptoParams struct {
 	Seed           string
-	PasswordStart  int
-	PasswordLength int
+	PasswordStart  int64
+	PasswordLength int64
 }
 
 func parseParams(lines []string) cryptoParams {
@@ -35,20 +36,31 @@ func parseParams(lines []string) cryptoParams {
 		case 0:
 			params.Seed = strings.TrimSpace(parts[1])
 		case 1:
-			params.PasswordStart = helper.ParseInt[int](strings.TrimSpace(parts[1]))
+			params.PasswordStart = helper.ParseInt[int64](strings.TrimSpace(parts[1]))
 		case 2:
-			params.PasswordLength = helper.ParseInt[int](strings.TrimSpace(parts[1]))
+			params.PasswordLength = helper.ParseInt[int64](strings.TrimSpace(parts[1]))
 		}
 	}
 	return params
 }
 
 func genPassword(params cryptoParams) string {
-	seed := params.Seed
-	for n := 1; len(seed) < (params.PasswordStart + params.PasswordLength); n++ {
-		substr := []rune(seed[n-1 : n+n-1])
-		slices.Reverse(substr)
-		seed += string(substr)
+	password := make([]rune, params.PasswordLength)
+	for i := range password {
+		password[i] = backtrack(params, params.PasswordStart+int64(i))
 	}
-	return seed[params.PasswordStart-1 : params.PasswordStart+params.PasswordLength-1]
+	return string(password)
+}
+
+var known = make(map[int64]rune)
+
+func backtrack(params cryptoParams, pos int64) rune {
+	if r, ok := known[pos]; ok {
+		return r
+	}
+
+	// gauß: S=(n*(n+1))/2
+	// inverse gauß: n=(-1+sqrt(1+8*S)/2)
+	//TODO backtrack
+	return '-'
 }
