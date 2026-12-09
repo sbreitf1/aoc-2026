@@ -103,6 +103,8 @@ func (f Field2D[T]) Print() {
 				switch val := any(f.Field[y][x]).(type) {
 				case rune:
 					fmt.Print(string(val))
+				default:
+					fmt.Printf("%v", val)
 				}
 			}
 		}

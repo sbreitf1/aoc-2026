@@ -46,6 +46,9 @@ func clone(src reflect.Value) reflect.Value {
 	case reflect.Pointer:
 		return clonePointer(src)
 
+	case reflect.Func:
+		return src
+
 	default:
 		panic(fmt.Sprintf("clone for kind '%v' not defined", src.Type().Kind()))
 	}
