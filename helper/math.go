@@ -118,3 +118,13 @@ func ConvertNums[I, O Number](input []I) []O {
 	}
 	return output
 }
+
+func Gauss[T Integer](n T) T {
+	// gauß: S=(n*(n+1))/2
+	return n * (n + 1) / 2
+}
+
+func InverseGauss[T Integer](val T) T {
+	// inverse gauß: n=(-1+sqrt(1+8*S)/2)
+	return T(math.Sqrt(1+8*float64(val))-1) / 2.0
+}

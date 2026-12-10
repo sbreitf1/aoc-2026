@@ -33,3 +33,21 @@ func TestMod(t *testing.T) {
 	require.Equal(t, 11, Mod(-236, 13))
 	require.Equal(t, 37415960, Mod(36367532545875464, 139994646))
 }
+
+func TestInverseGauss(t *testing.T) {
+	require.Equal(t, 0, InverseGauss(0))
+	require.Equal(t, 1, InverseGauss(1))
+	require.Equal(t, 2, InverseGauss(3))
+	require.Equal(t, 3, InverseGauss(6))
+	require.Equal(t, int64(356457), InverseGauss[int64](63530974653))
+	require.Equal(t, int64(14142135), InverseGauss[int64](100000000000000))
+}
+
+func TestGauss(t *testing.T) {
+	require.Equal(t, 0, Gauss(0))
+	require.Equal(t, 1, Gauss(1))
+	require.Equal(t, 3, Gauss(2))
+	require.Equal(t, 6, Gauss(3))
+	require.Equal(t, int64(63530974653), Gauss[int64](356457))
+	require.Equal(t, int64(100000000000000), Gauss[int64](14142135))
+}

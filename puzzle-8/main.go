@@ -5,6 +5,7 @@ package main
 import (
 	"aoc/helper"
 	"fmt"
+	"math"
 	"strings"
 )
 
@@ -20,6 +21,7 @@ func main() {
 
 	solution2 := genPassword(cryptoParams{Seed: params.Seed, PasswordStart: params.PasswordStart + 100000000000000, PasswordLength: params.PasswordLength})
 	fmt.Println("-> part 2:", solution2)
+	// NOT debcaacc
 }
 
 type cryptoParams struct {
@@ -59,8 +61,19 @@ func backtrack(params cryptoParams, pos int64) rune {
 		return r
 	}
 
-	// gauß: S=(n*(n+1))/2
-	// inverse gauß: n=(-1+sqrt(1+8*S)/2)
+	if pos < int64(len(params.Seed)) {
+		return []rune(params.Seed)[pos]
+	}
+
+	step := 1 + int64(math.Sqrt(1+8*float64(0+pos-int64(len(params.Seed))))-1)/2.0
+
+	segmentLength := step
+	posInSegment := pos - ((step-1)*((step-1)+1))/2 - int64(len(params.Seed))
+
+	//fmt.Println("step =", step)
+	//fmt.Println("segmentLength:", segmentLength)
+	//fmt.Println("posInSegment:", posInSegment)
+
 	//TODO backtrack
-	return '-'
+	return backtrack(params, (step-1)+segmentLength-posInSegment-1)
 }
