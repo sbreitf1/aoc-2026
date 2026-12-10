@@ -10,18 +10,15 @@ import (
 )
 
 func main() {
-	lines := helper.ReadNonEmptyLines("example-1.txt")
+	lines := helper.ReadNonEmptyLines("input.txt")
 
 	params := parseParams(lines)
 
-	// example-1: dceacbed (n=11)
-	// input:     shjgrcqwhjqcshqc
 	solution1 := genPassword(params)
 	fmt.Println("-> part 1:", solution1)
 
 	solution2 := genPassword(cryptoParams{Seed: params.Seed, PasswordStart: params.PasswordStart + 100000000000000, PasswordLength: params.PasswordLength})
 	fmt.Println("-> part 2:", solution2)
-	// NOT debcaacc
 }
 
 type cryptoParams struct {
@@ -49,7 +46,7 @@ func parseParams(lines []string) cryptoParams {
 func genPassword(params cryptoParams) string {
 	password := make([]rune, params.PasswordLength)
 	for i := range password {
-		password[i] = backtrack(params, params.PasswordStart+int64(i))
+		password[i] = backtrack(params, params.PasswordStart+int64(i)-1)
 	}
 	return string(password)
 }
@@ -70,10 +67,5 @@ func backtrack(params cryptoParams, pos int64) rune {
 	segmentLength := step
 	posInSegment := pos - ((step-1)*((step-1)+1))/2 - int64(len(params.Seed))
 
-	//fmt.Println("step =", step)
-	//fmt.Println("segmentLength:", segmentLength)
-	//fmt.Println("posInSegment:", posInSegment)
-
-	//TODO backtrack
 	return backtrack(params, (step-1)+segmentLength-posInSegment-1)
 }

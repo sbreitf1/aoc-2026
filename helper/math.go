@@ -126,5 +126,15 @@ func Gauss[T Integer](n T) T {
 
 func InverseGauss[T Integer](val T) T {
 	// inverse gauß: n=(-1+sqrt(1+8*S)/2)
-	return T(math.Sqrt(1+8*float64(val))-1) / 2.0
+	result := T(math.Sqrt(1+8*float64(val))-1) / 2.0
+	for {
+		ctrl := Gauss(result)
+		if ctrl == val {
+			return result
+		}
+		if ctrl > val {
+			return result - 1
+		}
+		result++
+	}
 }
