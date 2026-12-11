@@ -1,6 +1,8 @@
 package helper
 
 import (
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -114,4 +116,64 @@ func TestGetUniqueValues(t *testing.T) {
 	require.Equal(t, []int{7}, GetUniqueValues([]int{7}))
 	require.Equal(t, []int{7, 8, 3}, GetUniqueValues([]int{7, 8, 7, 3}))
 	require.Equal(t, []string{"foo", "bar"}, GetUniqueValues([]string{"foo", "foo", "bar", "foo", "bar"}))
+}
+
+func TestGetAllPermutations(t *testing.T) {
+	t.Run("Nil", func(t *testing.T) {
+		permutations := GetAllPermutations[int](nil)
+		require.Nil(t, permutations)
+	})
+	t.Run("Empty", func(t *testing.T) {
+		permutations := GetAllPermutations([]int{})
+		require.Empty(t, permutations)
+	})
+	t.Run("One", func(t *testing.T) {
+		permutations := GetAllPermutations([]int{42})
+		require.Len(t, permutations, 1)
+		require.Contains(t, permutations, []int{42})
+	})
+	t.Run("Two", func(t *testing.T) {
+		permutations := GetAllPermutations([]int{42, 1337})
+		require.Len(t, permutations, 2)
+		require.Contains(t, permutations, []int{42, 1337})
+		require.Contains(t, permutations, []int{1337, 42})
+	})
+	t.Run("Three", func(t *testing.T) {
+		permutations := GetAllPermutations([]string{"42", "foo", "1337"})
+		require.Len(t, permutations, 6)
+		require.Contains(t, permutations, []string{"42", "foo", "1337"})
+		require.Contains(t, permutations, []string{"42", "1337", "foo"})
+		require.Contains(t, permutations, []string{"foo", "42", "1337"})
+		require.Contains(t, permutations, []string{"foo", "1337", "42"})
+		require.Contains(t, permutations, []string{"1337", "42", "foo"})
+		require.Contains(t, permutations, []string{"1337", "foo", "42"})
+	})
+}
+
+func TestIteratePermutations(t *testing.T) {
+	testCases := []struct {
+		ExpectedUniqueCount int
+		Array               []string
+	}{
+		{ExpectedUniqueCount: 0, Array: nil},
+		{ExpectedUniqueCount: 0, Array: []string{}},
+		{ExpectedUniqueCount: 1, Array: []string{"foobar"}},
+		{ExpectedUniqueCount: 2, Array: []string{"foo", "bar"}},
+		{ExpectedUniqueCount: 6, Array: []string{"foo", "bar", "42"}},
+		{ExpectedUniqueCount: 720, Array: []string{"one", "two", "three", "four", "five", "six"}},
+		//{ExpectedUniqueCount: 3628800, Array: []string{"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"}},
+	}
+
+	for i, testCase := range testCases {
+		t.Run(fmt.Sprintf("TestCase%d", i), func(t *testing.T) {
+			var callCount int
+			perms := make(map[string]bool)
+			IteratePermutations(testCase.Array, func(arr []string) {
+				callCount++
+				perms[strings.Join(arr, "|")] = true
+			})
+			require.Equal(t, testCase.ExpectedUniqueCount, callCount)
+			require.Len(t, perms, testCase.ExpectedUniqueCount)
+		})
+	}
 }

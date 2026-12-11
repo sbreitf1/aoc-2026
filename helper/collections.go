@@ -72,6 +72,14 @@ func GetKeySlice[K comparable, V any](m map[K]V) []K {
 	return keys
 }
 
+func GetValueSlice[K comparable, V any](m map[K]V) []V {
+	values := make([]V, 0, len(m))
+	for _, v := range m {
+		values = append(values, v)
+	}
+	return values
+}
+
 func LinesToRunes(lines []string) [][]rune {
 	return MapValuesWithFunc(lines, func(line string) []rune {
 		return []rune(line)
@@ -123,4 +131,48 @@ func GetUniqueValues[T comparable](values []T) []T {
 		}
 	}
 	return out
+}
+
+func GetAllPermutations[T any](values []T) [][]T {
+	if values == nil {
+		return nil
+	}
+
+	permutations := make([][]T, 0)
+	IteratePermutations(values, func(arr []T) {
+		permutations = append(permutations, arr)
+	})
+	return permutations
+}
+
+func IteratePermutations[T any](values []T, f func(arr []T)) {
+	if len(values) == 0 {
+		return
+	}
+
+	availableIndices := make(map[int]bool)
+	for i := range values {
+		availableIndices[i] = true
+	}
+
+	var perm func([]int, int, map[int]bool)
+	perm = func(indices []int, pos int, availableIndices map[int]bool) {
+		if pos >= len(values) {
+			permutation := make([]T, len(values))
+			for i := range indices {
+				permutation[i] = values[indices[i]]
+			}
+			f(permutation)
+			return
+		}
+
+		for _, index := range GetKeySlice(availableIndices) {
+			delete(availableIndices, index)
+			indices[pos] = index
+			perm(indices, pos+1, Clone(availableIndices))
+			availableIndices[index] = true
+		}
+	}
+
+	perm(make([]int, len(values)), 0, availableIndices)
 }

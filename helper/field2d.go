@@ -135,25 +135,27 @@ func (f Field2D[T]) Count(val T) int {
 	return count
 }
 
-func (f Field2D[T]) MustFindOnce(val T) Vec2D[int] {
-	found := false
-	var pos Vec2D[int]
+func (f Field2D[T]) FindAll(val T) []Vec2D[int] {
+	positions := make([]Vec2D[int], 0)
 	for y := 0; y < f.Height(); y++ {
 		for x := 0; x < f.Width(); x++ {
 			if f.Field[y][x] == val {
-				if found {
-					ExitWithMessage("value %v found twice in field", val)
-				}
-
-				pos = Vec2D[int]{X: x, Y: y}
-				found = true
+				positions = append(positions, Vec2D[int]{X: x, Y: y})
 			}
 		}
 	}
-	if !found {
+	return positions
+}
+
+func (f Field2D[T]) MustFindOnce(val T) Vec2D[int] {
+	positions := f.FindAll(val)
+	if len(positions) == 0 {
 		ExitWithMessage("value %v not found in field", val)
 	}
-	return pos
+	if len(positions) > 1 {
+		ExitWithMessage("value %v found twice in field", val)
+	}
+	return positions[0]
 }
 
 func (f Field2D[T]) At(p Vec2D[int]) T {
